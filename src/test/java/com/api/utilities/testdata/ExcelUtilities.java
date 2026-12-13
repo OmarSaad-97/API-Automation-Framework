@@ -1,6 +1,6 @@
 package com.api.utilities.testdata;
 
-import com.ui.base.BaseUtility;
+import com.api.base.BaseUtility;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Sheet;

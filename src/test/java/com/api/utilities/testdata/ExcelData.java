@@ -1,6 +1,6 @@
 package com.api.utilities.testdata;
 
-import com.ui.utilities._01.config.ConfigReader;
+import com.api.utilities.config.ConfigReader;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static com.ui.utilities._04.testdata.ExcelUtilities.closeWorkbook;
+import static com.api.utilities.testdata.ExcelUtilities.closeWorkbook;
 
 public class ExcelData {
     private static final String EXCEL_PATH = "C:/Users/omar/IdeaProjects/UI-Automation-Framework/src/test/resources/testdata/"+ ConfigReader.get("test.data.name");

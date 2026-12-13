@@ -1,6 +1,6 @@
 package com.api.utilities.config;
 
-import com.ui.base.BaseUtility;
+import com.api.base.BaseUtility;
 
 import java.io.IOException;
 import java.io.InputStream;
