@@ -47,25 +47,32 @@ flowchart LR
     API -.->|"request and response"| LOG
 ```
 
-The project has two paths. The live path is LoginTests, which runs against the ToolShop demo API today. The data-driven path is the template for future tests, which read their cases from Excel.
+## Flow
 
-Live path: LoginTests
-ConfigReader loads config.properties and config-demo.properties for the selected environment (-Denv=demo). Passwords come from the CUSTOMER_PASSWORD and ADMIN_PASSWORD environment variables, never from a file.
-Role.CUSTOMER reads the account email and password through ConfigReader.
-LoginTests calls UserService, a guest client, to send POST /users/login with a LoginRequest body.
-UserService extends ApiClient, which builds the request with the base URL and JSON headers and sends it.
-LoginTests checks the response against login-response.schema.json through SchemaAssertions, then checks the status code and the token fields.
-TokenManager logs in once per role, caches the token, and returns the cached value on later calls until it is close to expiry. LoginTests uses it to confirm caching works.
-Data-driven path (template, not used by LoginTests)
-ApiExcelTestCases reads the rows in API-Tests.xlsx where Automation = Yes and resolves placeholders such as {password} and <today-18y>.
-A parameterized test receives one row and calls a service method.
-The service extends ApiClient, which builds the request, attaches the bearer token from TokenManager when the role is authenticated, and sends it.
-ApiTestResultRecorder stores the actual status and body for each row.
-When the test class finishes, ApiTestBase calls ApiExcelResultWriter, which copies the workbook to target/test-results and writes the results to that copy. If nothing was recorded, the writer does nothing.
-Logging and reporting (both paths)
-ApiTestBase registers TestLogging, which logs a START, SUCCESS, or FAILED line for every test.
-LoggingFilter logs each request and response, with the Authorization header and any password, access_token, or token values masked. Logs go to target/logs.
-Allure writes its results to target/allure-results. Run ./mvnw allure:serve to open the report, or let the CI job publish it to GitHub Pages.
+The framework has two paths. The **live path** is `LoginTests`, which runs against the ToolShop demo API. The **data-driven path** is the template for future tests, which read their cases from Excel.
+
+### Live path: `LoginTests`
+
+1. `ConfigReader` loads `config.properties` and `config-demo.properties` for the selected environment (`-Denv=demo`). Passwords come from the `CUSTOMER_PASSWORD` and `ADMIN_PASSWORD` environment variables, never from a file.
+2. `Role.CUSTOMER` reads the account email and password through `ConfigReader`.
+3. `LoginTests` calls `UserService`, a guest client, to send `POST /users/login` with a `LoginRequest` body.
+4. `UserService` extends `ApiClient`, which builds the request with the base URL and JSON headers, then sends it.
+5. `LoginTests` checks the response against `login-response.schema.json` through `SchemaAssertions`, then checks the status code and token fields.
+6. `TokenManager` logs in once per role, caches the token, and returns the cached value on later calls until it is close to expiry. `LoginTests` uses it to confirm caching works.
+
+### Data-driven path (template, not used by `LoginTests`)
+
+1. `ApiExcelTestCases` reads the rows in `API-Tests.xlsx` where `Automation = Yes`, and resolves placeholders such as `{password}` and `<today-18y>`.
+2. A parameterized test receives one row and calls a service method.
+3. The service extends `ApiClient`, which builds the request, attaches the bearer token from `TokenManager` when the role is authenticated, and sends it.
+4. `ApiTestResultRecorder` stores the actual status and body for each row.
+5. When the test class finishes, `ApiTestBase` calls `ApiExcelResultWriter`, which copies the workbook to `target/test-results` and writes the results to that copy. If nothing was recorded, the writer does nothing.
+
+### Logging and reporting (both paths)
+
+- `ApiTestBase` registers `TestLogging`, which logs a START, SUCCESS, or FAILED line for every test.
+- `LoggingFilter` logs each request and response. The `Authorization` header and any `password`, `access_token`, or `token` values are masked. Logs go to `target/logs`.
+- Allure writes its results to `target/allure-results`. Run `./mvnw allure:serve` to open the report, or let the CI job publish it to GitHub Pages.
 
 ## Tech stack
 
