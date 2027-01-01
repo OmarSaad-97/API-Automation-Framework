@@ -3,6 +3,8 @@
 A Java test framework for REST APIs, built on REST Assured, JUnit 5, Apache POI, Allure, and Maven.
 It is designed as a reusable template: the login flow is the worked example, and every other API is added the same way.
 
+![API Tests](https://github.com/OmarSaad-97/API-Automation-Framework/actions/workflows/api-tests.yml/badge.svg?branch=main)
+
 ## Flow
 
 ```mermaid
@@ -77,7 +79,7 @@ API-Automation-Framework/
 
 ## Prerequisites
 
-- JDK 21
+- JDK 21 (Maven is not required, because the project includes the Maven Wrapper)
 - Maven 3.9+
 - Git
 - An IDE such as IntelliJ IDEA (optional)
