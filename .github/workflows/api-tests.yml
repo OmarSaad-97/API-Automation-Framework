@@ -64,7 +64,7 @@ jobs:
 
       - name: Upload Allure results
         if: always() && vars.RUN_API_TESTS == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: allure-results
           path: target/allure-results
@@ -72,7 +72,7 @@ jobs:
 
       - name: Upload Allure report
         if: always() && vars.RUN_API_TESTS == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: allure-report
           path: target/site/allure-maven-plugin
@@ -80,7 +80,7 @@ jobs:
 
       - name: Upload logs
         if: always() && vars.RUN_API_TESTS == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: logs
           path: target/logs
@@ -88,7 +88,7 @@ jobs:
 
       - name: Upload results workbook
         if: always() && vars.RUN_API_TESTS == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: api-results
           path: target/test-results
