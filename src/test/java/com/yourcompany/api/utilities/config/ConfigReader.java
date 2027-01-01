@@ -11,7 +11,7 @@ import java.util.Properties;
  * Reads framework configuration for the selected environment.
  *
  * <p>The environment is chosen with {@code -Denv=<name>}. Supported values are {@code dev}, {@code
- * staging}, and {@code qa}. Without the property, {@code dev} is used.
+ * staging},{@code demo} and {@code qa}. Without the property, {@code dev} is used.
  *
  * <p>For each key, the first non-blank value wins, in this order:
  *
@@ -42,7 +42,7 @@ public final class ConfigReader {
      * Environments that have a configuration file. Add a name here when you add a {@code
      * config-<name>.properties} file.
      */
-    private static final List<String> KNOWN_ENVIRONMENTS = List.of("dev", "staging", "qa");
+    private static final List<String> KNOWN_ENVIRONMENTS = List.of("dev", "staging", "qa", "demo");
 
     /** Active environment, resolved once per JVM run. */
     private static final String ENVIRONMENT = resolveEnvironment();

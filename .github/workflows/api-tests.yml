@@ -9,18 +9,19 @@ on:
         description: Test environment
         type: choice
         options:
+          - demo
           - dev
           - staging
           - qa
-        default: qa
+        default: demo
 
 jobs:
   api-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: ${{ inputs.env || 'qa' }}
+    environment: ${{ inputs.env || 'demo' }}
     env:
-      TEST_ENV: ${{ inputs.env || 'qa' }}
+      TEST_ENV: ${{ inputs.env || 'demo' }}
       # Read by ConfigReader as overrides (API_BASE_URL -> api.base.url)
       API_BASE_URL: ${{ vars.API_BASE_URL }}
       CUSTOMER_EMAIL: ${{ vars.CUSTOMER_EMAIL }}
