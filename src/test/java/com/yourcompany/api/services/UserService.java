@@ -10,9 +10,10 @@ import io.restassured.response.Response;
  * Service for the {@code /users} API resource.
  *
  * <p>One service class per API resource. Each public method maps to one endpoint and returns the
- * raw {@link Response}, so tests can assert on status, headers, and body.</p>
+ * raw {@link Response}, so tests can assert on status, headers, and body.
  *
- * <p>Usage, logging in as a guest and then making an authenticated call:</p>
+ * <p>Usage, logging in as a guest and then making an authenticated call:
+ *
  * <pre>{@code
  * Response login = new UserService().login(new LoginRequest("user@example.com", "secret"));
  * UserService asUser = new UserService(Role.CUSTOMER);  // token is fetched by TokenManager
@@ -35,9 +36,7 @@ public class UserService extends ApiClient {
         super(role);
     }
 
-    /**
-     * Creates a guest service. Use it for public endpoints such as login.
-     */
+    /** Creates a guest service. Use it for public endpoints such as login. */
     public UserService() {
         super();
     }
@@ -45,11 +44,12 @@ public class UserService extends ApiClient {
     /**
      * Authenticates a user.
      *
-     * <p>Endpoint: {@code POST /users/login}. Call this with a guest service, because the
-     * request must not carry a token.</p>
+     * <p>Endpoint: {@code POST /users/login}. Call this with a guest service, because the request
+     * must not carry a token.
      *
      * @param body login credentials, usually a {@link LoginRequest}
-     * @return the response; on success its body contains {@code access_token} and {@code expires_in}
+     * @return the response; on success its body contains {@code access_token} and {@code
+     *     expires_in}
      */
     public Response login(LoginRequest body) {
         return post(USER_PATH + "/login", body);

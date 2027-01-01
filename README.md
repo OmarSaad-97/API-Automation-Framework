@@ -33,7 +33,7 @@ flowchart LR
 
 | Technology | Purpose |
 |---|---|
-| Java 21 | Language |
+| Java 27 | Language |
 | REST Assured 7.0.0 | HTTP requests and response validation |
 | JUnit Jupiter 6.1.3 | Test execution and assertions |
 | Maven | Build and dependencies |
@@ -79,7 +79,7 @@ API-Automation-Framework/
 
 ## Prerequisites
 
-- JDK 21 (Maven is not required, because the project includes the Maven Wrapper)
+- JDK 27 (Maven is not required, because the project includes the Maven Wrapper)
 - Maven 3.9+
 - Git
 - An IDE such as IntelliJ IDEA (optional)

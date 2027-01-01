@@ -1,9 +1,6 @@
 package com.yourcompany.api.utilities.testdata;
 
-
 import com.yourcompany.api.utilities.config.ConfigReader;
-import org.apache.poi.ss.usermodel.*;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
@@ -11,18 +8,19 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.poi.ss.usermodel.*;
 
 /**
  * Loads automated test cases from the API test workbook and resolves their placeholders.
  *
- * <p>The workbook is read once per JVM run and cached. Only rows whose Automation column is
- * {@code Yes} are loaded. Columns are located by header name, so column order in the sheet
- * does not matter.
+ * <p>The workbook is read once per JVM run and cached. Only rows whose Automation column is {@code
+ * Yes} are loaded. Columns are located by header name, so column order in the sheet does not
+ * matter.
  *
- * <p>The workbook path is read from the {@code api.testdata.path} key in
- * {@code config.properties}.
+ * <p>The workbook path is read from the {@code api.testdata.path} key in {@code config.properties}.
  *
  * <p>Usage:
+ *
  * <pre>{@code
  * List<ApiTestCaseRow> rows = ApiExcelTestCases.forParameterGroup("REG_POSITIVE");
  * String body = ApiExcelTestCases.resolve(rows.get(0).requestBody());
@@ -68,45 +66,43 @@ public final class ApiExcelTestCases {
 
     private static final Pattern LENGTH_TOKEN = Pattern.compile("<len:(\\d+)>");
     private static final Pattern DATE_TOKEN = Pattern.compile("<today((?:[+-]\\d+[ymd])*)>");
-    private static final Pattern DATE_PART    = Pattern.compile("([+-])(\\d+)([ymd])");
+    private static final Pattern DATE_PART = Pattern.compile("([+-])(\\d+)([ymd])");
+
     /**
-     * All automated rows, loaded on first use and reused for the rest of the JVM run.
-     * Null until the workbook has been read.
+     * All automated rows, loaded on first use and reused for the rest of the JVM run. Null until
+     * the workbook has been read.
      */
     private static List<ApiTestCaseRow> cache;
 
     /** Not instantiable; this class only has static members. */
-    private ApiExcelTestCases() {
-    }
+    private ApiExcelTestCases() {}
 
     /**
      * Returns all automated rows that belong to the given parameter group.
      *
-     * <p>The first call reads the workbook. Later calls filter the cached rows. Group names
-     * are matched ignoring case. The returned list is unmodifiable.
+     * <p>The first call reads the workbook. Later calls filter the cached rows. Group names are
+     * matched ignoring case. The returned list is unmodifiable.
      *
      * @param group the parameter group name, e.g. {@code REG_POSITIVE}
      * @return the matching rows in sheet order; empty if the group has no automated rows
-     * @throws UncheckedIOException  if the workbook cannot be opened or read
+     * @throws UncheckedIOException if the workbook cannot be opened or read
      * @throws IllegalStateException if a required column header is missing
      */
     public static synchronized List<ApiTestCaseRow> forParameterGroup(String group) {
         if (cache == null) cache = readAutomated(Path.of(ConfigReader.get("api.testdata.path")));
-        return cache.stream()
-                .filter(r -> r.parameterGroup().equalsIgnoreCase(group))
-                .toList();
+        return cache.stream().filter(r -> r.parameterGroup().equalsIgnoreCase(group)).toList();
     }
 
     /**
      * Reads every row marked for automation from the Test Cases sheet.
      *
-     * <p>Rows are skipped when the Test Case ID is blank, or when the Automation cell is not
-     * {@code Yes} (case-insensitive). A blank Expected Status becomes {@code 0}. A value such as
-     * {@code 201.0} is truncated to {@code 201}.
+     * <p>Rows are skipped when the Test Case ID is blank, or when the Automation cell is not {@code
+     * Yes} (case-insensitive). A blank Expected Status becomes {@code 0}. A value such as {@code
+     * 201.0} is truncated to {@code 201}.
      *
      * @param file the workbook file to read; opened read-only
      * @return the automated rows in sheet order
-     * @throws UncheckedIOException  if the workbook cannot be opened or read
+     * @throws UncheckedIOException if the workbook cannot be opened or read
      * @throws IllegalStateException if a required column header is missing
      * @throws NumberFormatException if an Expected Status value is not numeric (e.g. {@code N/A})
      */
@@ -116,7 +112,8 @@ public final class ApiExcelTestCases {
             DataFormatter fmt = new DataFormatter();
 
             Map<String, Integer> col = new HashMap<>();
-            for (Cell h : sheet.getRow(0)) col.put(h.getStringCellValue().trim(), h.getColumnIndex());
+            for (Cell h : sheet.getRow(0))
+                col.put(h.getStringCellValue().trim(), h.getColumnIndex());
 
             List<ApiTestCaseRow> rows = new ArrayList<>();
             for (int i = 1; i <= sheet.getLastRowNum(); i++) {
@@ -130,17 +127,20 @@ public final class ApiExcelTestCases {
                 if (!"Yes".equalsIgnoreCase(get(fmt, row, col, COL_AUTOMATION))) continue;
 
                 String status = get(fmt, row, col, COL_EXP_STATUS);
-                rows.add(new ApiTestCaseRow(
-                        tcId,
-                        get(fmt, row, col, COL_SCENARIO_ID),
-                        get(fmt, row, col, COL_OPERATION_ID),
-                        get(fmt, row, col, COL_TITLE),
-                        get(fmt, row, col, COL_METHOD),
-                        get(fmt, row, col, COL_ENDPOINT),
-                        get(fmt, row, col, COL_PARAMETER),
-                        get(fmt, row, col, COL_BODY),
-                        status.isBlank() ? 0 : Integer.parseInt(status.replaceAll("\\..*", "")),
-                        get(fmt, row, col, COL_PARAM_GROUP)));
+                rows.add(
+                        new ApiTestCaseRow(
+                                tcId,
+                                get(fmt, row, col, COL_SCENARIO_ID),
+                                get(fmt, row, col, COL_OPERATION_ID),
+                                get(fmt, row, col, COL_TITLE),
+                                get(fmt, row, col, COL_METHOD),
+                                get(fmt, row, col, COL_ENDPOINT),
+                                get(fmt, row, col, COL_PARAMETER),
+                                get(fmt, row, col, COL_BODY),
+                                status.isBlank()
+                                        ? 0
+                                        : Integer.parseInt(status.replaceAll("\\..*", "")),
+                                get(fmt, row, col, COL_PARAM_GROUP)));
             }
             return rows;
         } catch (IOException e) {
@@ -153,9 +153,9 @@ public final class ApiExcelTestCases {
      *
      * <p>Empty cells return an empty string.
      *
-     * @param fmt  the formatter that converts the cell to text
-     * @param row  the row to read from
-     * @param col  the map from header name to column index
+     * @param fmt the formatter that converts the cell to text
+     * @param row the row to read from
+     * @param col the map from header name to column index
      * @param name the header name of the column to read
      * @return the cell text without leading or trailing whitespace
      * @throws IllegalStateException if the header is not present in {@code col}
@@ -170,12 +170,13 @@ public final class ApiExcelTestCases {
      * Replaces all runtime placeholders in a request body or parameter string.
      *
      * <p>Supported placeholders, applied in this order:
+     *
      * <ul>
-     *   <li>{@code {timestamp}}: the current time in milliseconds.</li>
-     *   <li>{@code {password}}: a newly generated password that meets common policy rules.</li>
-     *   <li>{@code <today...>}: a date relative to today, formatted as {@code yyyy-MM-dd}.
-     *       Offsets use {@code y}, {@code m} or {@code d}, for example {@code <today-18y+1d>}.</li>
-     *   <li>{@code <len:N>}: a string of exactly {@code N} letters {@code a}.</li>
+     *   <li>{@code {timestamp}}: the current time in milliseconds.
+     *   <li>{@code {password}}: a newly generated password that meets common policy rules.
+     *   <li>{@code <today...>}: a date relative to today, formatted as {@code yyyy-MM-dd}. Offsets
+     *       use {@code y}, {@code m} or {@code d}, for example {@code <today-18y+1d>}.
+     *   <li>{@code <len:N>}: a string of exactly {@code N} letters {@code a}.
      * </ul>
      *
      * <p>The input is not modified. Each call computes fresh values.
@@ -188,9 +189,9 @@ public final class ApiExcelTestCases {
             return "";
         }
 
-        String result = template
-                .replace("{timestamp}", String.valueOf(System.currentTimeMillis()))
-                .replace("{password}", generatePassword());
+        String result =
+                template.replace("{timestamp}", String.valueOf(System.currentTimeMillis()))
+                        .replace("{password}", generatePassword());
 
         result = resolveDateTokens(result);
         result = resolveLengthTokens(result);
@@ -198,8 +199,8 @@ public final class ApiExcelTestCases {
     }
 
     /**
-     * Generates a password that satisfies common policy rules (upper, lower, digit, symbol)
-     * and is unlikely to appear in a breach list.
+     * Generates a password that satisfies common policy rules (upper, lower, digit, symbol) and is
+     * unlikely to appear in a breach list.
      *
      * @return a new random password
      */
@@ -224,11 +225,12 @@ public final class ApiExcelTestCases {
                 if (parts.group(1).equals("-")) {
                     amount = -amount;
                 }
-                date = switch (parts.group(3)) {
-                    case "y" -> date.plusYears(amount);
-                    case "m" -> date.plusMonths(amount);
-                    default  -> date.plusDays(amount);
-                };
+                date =
+                        switch (parts.group(3)) {
+                            case "y" -> date.plusYears(amount);
+                            case "m" -> date.plusMonths(amount);
+                            default -> date.plusDays(amount);
+                        };
             }
             tokens.appendReplacement(sb, Matcher.quoteReplacement(date.toString()));
         }
@@ -252,5 +254,4 @@ public final class ApiExcelTestCases {
         m.appendTail(sb);
         return sb.toString();
     }
-
 }

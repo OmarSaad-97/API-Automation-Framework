@@ -2,19 +2,17 @@ package com.yourcompany.api.utilities.helpers;
 
 import java.util.Map;
 
-/**
- * Small general-purpose helpers that don't belong to a specific Selenium area.
- */
+/** Small general-purpose helpers that don't belong to a specific Selenium area. */
 public final class CommonUtilities {
 
-    private CommonUtilities() {
-    }
+    private CommonUtilities() {}
+
     /**
      * Adds a value to a map only when it carries real content.
-     * <p>
-     * Skips {@code null} values and strings that are empty or whitespace only. Other values,
-     * including zero and {@code false}, are added as given. Useful for building request
-     * parameters that should omit unset fields.
+     *
+     * <p>Skips {@code null} values and strings that are empty or whitespace only. Other values,
+     * including zero and {@code false}, are added as given. Useful for building request parameters
+     * that should omit unset fields.
      *
      * @param params the map to add to; must be mutable
      * @param key the key to store the value under
@@ -29,6 +27,4 @@ public final class CommonUtilities {
         }
         params.put(key, value);
     }
-
-
 }

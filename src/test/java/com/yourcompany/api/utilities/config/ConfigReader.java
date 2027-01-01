@@ -10,20 +10,21 @@ import java.util.Properties;
 /**
  * Reads framework configuration for the selected environment.
  *
- * <p>The environment is chosen with {@code -Denv=<name>}. Supported values are {@code dev},
- * {@code staging}, and {@code qa}. Without the property, {@code dev} is used.</p>
+ * <p>The environment is chosen with {@code -Denv=<name>}. Supported values are {@code dev}, {@code
+ * staging}, and {@code qa}. Without the property, {@code dev} is used.
  *
- * <p>For each key, the first non-blank value wins, in this order:</p>
+ * <p>For each key, the first non-blank value wins, in this order:
+ *
  * <ol>
- *     <li>Java system property with the same name, for example {@code -Dapi.base.url=...}</li>
- *     <li>Environment variable: dots replaced by underscores and upper-cased,
- *         for example {@code customer.password} becomes {@code CUSTOMER_PASSWORD}</li>
- *     <li>{@code config-<env>.properties} on the classpath</li>
- *     <li>{@code config.properties} on the classpath</li>
+ *   <li>Java system property with the same name, for example {@code -Dapi.base.url=...}
+ *   <li>Environment variable: dots replaced by underscores and upper-cased, for example {@code
+ *       customer.password} becomes {@code CUSTOMER_PASSWORD}
+ *   <li>{@code config-<env>.properties} on the classpath
+ *   <li>{@code config.properties} on the classpath
  * </ol>
  *
- * <p>Secrets such as passwords must be supplied as environment variables, never in a
- * properties file.</p>
+ * <p>Secrets such as passwords must be supplied as environment variables, never in a properties
+ * file.
  *
  * <pre>{@code
  * String baseUrl = ConfigReader.get("api.base.url");
@@ -38,25 +39,22 @@ public final class ConfigReader {
     private static final String DEFAULT_ENVIRONMENT = "dev";
 
     /**
-     * Environments that have a configuration file. Add a name here when you add
-     * a {@code config-<name>.properties} file.
+     * Environments that have a configuration file. Add a name here when you add a {@code
+     * config-<name>.properties} file.
      */
     private static final List<String> KNOWN_ENVIRONMENTS = List.of("dev", "staging", "qa");
 
     /** Active environment, resolved once per JVM run. */
     private static final String ENVIRONMENT = resolveEnvironment();
 
-    /**
-     * Properties loaded from the classpath. The environment file overrides the shared file.
-     */
+    /** Properties loaded from the classpath. The environment file overrides the shared file. */
     private static final Properties PROPERTIES = loadProperties();
 
-    private ConfigReader() {
-    }
+    private ConfigReader() {}
 
     /**
-     * Returns the value of a configuration key, checking system properties, environment
-     * variables, the environment file, and then the shared file.
+     * Returns the value of a configuration key, checking system properties, environment variables,
+     * the environment file, and then the shared file.
      *
      * @param key the configuration key, for example {@code api.base.url}
      * @return the value with leading and trailing whitespace removed
@@ -71,9 +69,16 @@ public final class ConfigReader {
             value = PROPERTIES.getProperty(key);
         }
         if (isBlank(value)) {
-            throw new IllegalStateException("Missing configuration key '" + key
-                    + "' for environment '" + ENVIRONMENT + "'. Add it to config-" + ENVIRONMENT
-                    + ".properties or set the environment variable " + toEnvVariableName(key) + ".");
+            throw new IllegalStateException(
+                    "Missing configuration key '"
+                            + key
+                            + "' for environment '"
+                            + ENVIRONMENT
+                            + "'. Add it to config-"
+                            + ENVIRONMENT
+                            + ".properties or set the environment variable "
+                            + toEnvVariableName(key)
+                            + ".");
         }
         return value.trim();
     }
@@ -110,19 +115,23 @@ public final class ConfigReader {
         }
         env = env.trim().toLowerCase(Locale.ROOT);
         if (!KNOWN_ENVIRONMENTS.contains(env)) {
-            throw new IllegalStateException("Unknown environment '" + env
-                    + "'. Use -Denv with one of " + KNOWN_ENVIRONMENTS + ".");
+            throw new IllegalStateException(
+                    "Unknown environment '"
+                            + env
+                            + "'. Use -Denv with one of "
+                            + KNOWN_ENVIRONMENTS
+                            + ".");
         }
         return env;
     }
 
     /**
-     * Loads the shared file first, then the environment file, so that the environment file
-     * wins when both define the same key.
+     * Loads the shared file first, then the environment file, so that the environment file wins
+     * when both define the same key.
      *
      * @return the combined properties
      * @throws IllegalStateException if either file is not on the classpath
-     * @throws UncheckedIOException  if either file cannot be read
+     * @throws UncheckedIOException if either file cannot be read
      */
     private static Properties loadProperties() {
         Properties properties = new Properties();
@@ -134,15 +143,16 @@ public final class ConfigReader {
     /**
      * Loads one classpath properties file into the target.
      *
-     * @param target   the properties object to fill
+     * @param target the properties object to fill
      * @param fileName classpath file name
      * @throws IllegalStateException if the file is not on the classpath
-     * @throws UncheckedIOException  if the file cannot be read
+     * @throws UncheckedIOException if the file cannot be read
      */
     private static void loadFile(Properties target, String fileName) {
         try (InputStream in = ConfigReader.class.getClassLoader().getResourceAsStream(fileName)) {
             if (in == null) {
-                throw new IllegalStateException("Configuration file not found on classpath: " + fileName);
+                throw new IllegalStateException(
+                        "Configuration file not found on classpath: " + fileName);
             }
             target.load(in);
         } catch (IOException e) {

@@ -1,8 +1,6 @@
 package com.yourcompany.api.utilities.testdata;
 
 import com.yourcompany.api.utilities.config.ConfigReader;
-import org.apache.poi.ss.usermodel.*;
-
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -12,6 +10,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
+import org.apache.poi.ss.usermodel.*;
 
 /**
  * Writes actual results into a copy of the test workbook.
@@ -27,33 +26,30 @@ public final class ApiExcelResultWriter {
     private static final String COL_STATUS = "Status";
     private static boolean copiedThisRun = false;
 
-    private ApiExcelResultWriter() {
-    }
+    private ApiExcelResultWriter() {}
 
     /**
-     * Copies the master workbook to the results path and fills in the result columns for
-     * every executed test case found in the map.
+     * Copies the master workbook to the results path and fills in the result columns for every
+     * executed test case found in the map.
      *
      * <p>Test cases with no recorded result are left unchanged. Synchronized so parallel test
      * classes do not write the file at the same time.
      *
      * @param results the outcomes to write, keyed by Test Case ID; does nothing if empty
-     * @throws UncheckedIOException  if the copy or the write fails, for example because the
-     *                               results file is open in Excel
+     * @throws UncheckedIOException if the copy or the write fails, for example because the results
+     *     file is open in Excel
      * @throws IllegalStateException if a required column header is missing
      */
     public static synchronized void write(Map<String, ApiTestResultRecorder.ActualResult> results) {
-
 
         if (results.isEmpty()) {
             return;
         }
 
-        Path source =Path.of( ConfigReader.get("api.testdata.path"));
-        Path target =Path.of( ConfigReader.get("api.results.path"));
+        Path source = Path.of(ConfigReader.get("api.testdata.path"));
+        Path target = Path.of(ConfigReader.get("api.results.path"));
 
         try {
-
 
             if (!copiedThisRun) {
                 Files.createDirectories(target.getParent());
@@ -82,9 +78,13 @@ public final class ApiExcelResultWriter {
                         continue;
                     }
 
-                    row.getCell(col.get(COL_ACTUAL_STATUS), Row.MissingCellPolicy.CREATE_NULL_AS_BLANK)
+                    row.getCell(
+                                    col.get(COL_ACTUAL_STATUS),
+                                    Row.MissingCellPolicy.CREATE_NULL_AS_BLANK)
                             .setCellValue(result.actualStatus());
-                    row.getCell(col.get(COL_ACTUAL_RESULT), Row.MissingCellPolicy.CREATE_NULL_AS_BLANK)
+                    row.getCell(
+                                    col.get(COL_ACTUAL_RESULT),
+                                    Row.MissingCellPolicy.CREATE_NULL_AS_BLANK)
                             .setCellValue(result.actualResult());
                     row.getCell(col.get(COL_STATUS), Row.MissingCellPolicy.CREATE_NULL_AS_BLANK)
                             .setCellValue(result.status());
@@ -103,13 +103,13 @@ public final class ApiExcelResultWriter {
         }
     }
 
-
     private static Map<String, Integer> headerIndex(Sheet sheet) {
         Map<String, Integer> col = new HashMap<>();
         for (Cell h : sheet.getRow(0)) {
             col.put(h.getStringCellValue().trim(), h.getColumnIndex());
         }
-        for (String required : new String[] {COL_TC_ID, COL_ACTUAL_STATUS, COL_ACTUAL_RESULT, COL_STATUS}) {
+        for (String required :
+                new String[] {COL_TC_ID, COL_ACTUAL_STATUS, COL_ACTUAL_RESULT, COL_STATUS}) {
             if (!col.containsKey(required)) {
                 throw new IllegalStateException("Missing column: " + required);
             }

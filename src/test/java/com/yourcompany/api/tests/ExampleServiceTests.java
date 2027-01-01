@@ -6,23 +6,23 @@ import com.yourcompany.api.utilities.testdata.ApiTestCaseRow;
 import com.yourcompany.api.utilities.testdata.ApiTestResultRecorder;
 import io.qameta.allure.Feature;
 import io.restassured.response.Response;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import java.util.stream.Stream;
-
 /**
  * Template example of a data-driven test class.
  *
- * <p>The class is {@link Disabled} because the template has no real endpoint yet. It still
- * compiles as part of the build, so broken imports or signatures are caught. To enable it:</p>
+ * <p>The class is {@link Disabled} because the template has no real endpoint yet. It still compiles
+ * as part of the build, so broken imports or signatures are caught. To enable it:
+ *
  * <ol>
- *     <li>Add a service method that sends the request, and assign its result to {@code response}.</li>
- *     <li>Remove {@code @Disabled} from this class.</li>
- *     <li>Set the repository variable {@code RUN_API_TESTS} to {@code true}.</li>
+ *   <li>Add a service method that sends the request, and assign its result to {@code response}.
+ *   <li>Remove {@code @Disabled} from this class.
+ *   <li>Set the repository variable {@code RUN_API_TESTS} to {@code true}.
  * </ol>
  *
  * @see ApiTestBase
@@ -45,8 +45,8 @@ class ExampleServiceTests extends ApiTestBase {
     /**
      * Resolves the request body, sends the request, and records the status.
      *
-     * <p>{@code response} is {@code null} until a service call is added, so this test
-     * cannot pass yet. Any failure is recorded on the row and then rethrown.</p>
+     * <p>{@code response} is {@code null} until a service call is added, so this test cannot pass
+     * yet. Any failure is recorded on the row and then rethrown.
      *
      * @param tc one workbook row
      */

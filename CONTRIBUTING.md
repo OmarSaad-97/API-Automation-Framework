@@ -11,7 +11,7 @@ Thank you for considering a contribution to this framework. This guide explains 
 
 ## Setup
 
-1. Install JDK 21 and Git.
+1. Install JDK 27 and Git.
 2. Clone the repository and run the checks:
 
    ```bash

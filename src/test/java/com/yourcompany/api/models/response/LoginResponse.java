@@ -5,11 +5,11 @@ import com.yourcompany.api.base.TokenManager;
 /**
  * Response body returned by {@code POST /users/login}.
  *
- * <p>Deserialize a response into this class with {@code response.as(LoginResponse.class)}.
- * {@link TokenManager} uses it to read the access token and its lifetime.</p>
+ * <p>Deserialize a response into this class with {@code response.as(LoginResponse.class)}. {@link
+ * TokenManager} uses it to read the access token and its lifetime.
  *
- * <p>{@code expires_in} is a {@code String} so it accepts both {@code 3600} and {@code "3600"}
- * from the server. Parse it where you need a number.</p>
+ * <p>{@code expires_in} is a {@code String} so it accepts both {@code 3600} and {@code "3600"} from
+ * the server. Parse it where you need a number.
  */
 public class LoginResponse {
 
@@ -24,8 +24,8 @@ public class LoginResponse {
 
     /**
      * @param access_token bearer token
-     * @param token_type   token scheme
-     * @param expires_in   lifetime in seconds
+     * @param token_type token scheme
+     * @param expires_in lifetime in seconds
      */
     public LoginResponse(String access_token, String token_type, String expires_in) {
         this.access_token = access_token;
@@ -33,23 +33,26 @@ public class LoginResponse {
         this.expires_in = expires_in;
     }
 
-    /**
-     * No-argument constructor, used by the JSON deserializer.
-     */
-    public LoginResponse() {
-    }
+    /** No-argument constructor, used by the JSON deserializer. */
+    public LoginResponse() {}
 
-    /** @return the bearer token */
+    /**
+     * @return the bearer token
+     */
     public String getAccess_token() {
         return access_token;
     }
 
-    /** @return the token scheme, for example {@code "Bearer"} */
+    /**
+     * @return the token scheme, for example {@code "Bearer"}
+     */
     public String getToken_type() {
         return token_type;
     }
 
-    /** @return the token lifetime in seconds, as a string */
+    /**
+     * @return the token lifetime in seconds, as a string
+     */
     public String getExpires_in() {
         return expires_in;
     }

@@ -13,21 +13,21 @@ public class LoggingFilter implements Filter {
     public static final Logger log = LogManager.getLogger(LoggingFilter.class);
 
     @Override
-    public Response filter(FilterableRequestSpecification requestSpec, FilterableResponseSpecification responseSpec, FilterContext ctx) {
+    public Response filter(
+            FilterableRequestSpecification requestSpec,
+            FilterableResponseSpecification responseSpec,
+            FilterContext ctx) {
 
-        log.info("URI: {}",requestSpec.getURI());
-        log.info("Request Headers: {}",requestSpec.getHeaders());
-        log.info("Request Body:"+ requestSpec.getBody());
+        log.info("URI: {}", requestSpec.getURI());
+        log.info("Request Headers: {}", requestSpec.getHeaders());
+        log.info("Request Body:" + requestSpec.getBody());
 
+        Response response = ctx.next(requestSpec, responseSpec);
 
-        Response response = ctx.next(requestSpec,responseSpec);
+        log.info("Status Code: {}", response.getStatusCode());
+        // log.info("Response Headers: {}",response.getHeaders());
+        log.info("Response Body:" + response.getBody().asPrettyString());
 
-        log.info("Status Code: {}",response.getStatusCode());
-        //log.info("Response Headers: {}",response.getHeaders());
-        log.info("Response Body:"+ response.getBody().asPrettyString());
-
-        return response;//test for assertions
-
+        return response; // test for assertions
     }
-
 }
