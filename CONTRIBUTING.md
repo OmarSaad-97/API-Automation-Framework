@@ -17,18 +17,29 @@ Thank you for considering a contribution to this framework. This guide explains 
    ```bash
    git clone https://github.com/OmarSaad-97/API-Automation-Framework.git
    cd API-Automation-Framework
-   ./mvnw -B spotless:check javadoc:javadoc javadoc:test-javadoc
-   ./mvnw -B clean test -Denv=dev
+   ./mvnw -B spotless:check test-compile javadoc:javadoc javadoc:test-javadoc
+   ./mvnw -B clean test -Denv=demo
    ```
 
    On Windows, use `mvnw.cmd` instead of `./mvnw`.
 
-3. Set the passwords for the environment you test against:
+3. Set the passwords for the environment you test against. For the public ToolShop demo (`-Denv=demo`), the value is `welcome01` for both accounts:
 
    ```bash
-   export CUSTOMER_PASSWORD=...
-   export ADMIN_PASSWORD=...
+   export CUSTOMER_PASSWORD=welcome01
+   export ADMIN_PASSWORD=welcome01
    ```
+
+   On Windows PowerShell:
+
+   ```powershell
+   $env:CUSTOMER_PASSWORD = "welcome01"
+   $env:ADMIN_PASSWORD = "welcome01"
+   ```
+
+   For `dev`, `staging`, or `qa`, use the passwords for those accounts. Never put a password in a properties file, a test class, or a commit.
+
+Run these in the same terminal window where you run the tests. Environment variables last only for that window.
 
 ## Adding a new service
 

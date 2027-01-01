@@ -99,16 +99,17 @@ mvn clean test -Denv=dev
 
 ## Configuration and environments
 
-Select an environment with `-Denv=<name>`. Supported values are `dev`, `staging`, and `qa`. If you omit it, `dev` is used.
+Select an environment with `-Denv=<name>`. Supported values are `demo`, `dev`, `staging`, and `qa`. If you omit it, `dev` is used.
 
 Each key is resolved from the first source that has a non-blank value:
 
-| Priority | Source | Example |
-|---|---|---|
-| 1 | Java system property | `-Dapi.base.url=https://api.example.test` |
-| 2 | Environment variable (dots become underscores, upper case) | `API_BASE_URL=https://api.example.test` |
-| 3 | `config-<env>.properties` | `api.base.url=...` |
-| 4 | `config.properties` | shared settings |
+| File | Contents |
+|---|---|
+| `config.properties` | Settings shared by all environments (timeouts, test data paths, reporting) |
+| `config-demo.properties` | ToolShop public practice API base URL and demo account emails |
+| `config-dev.properties` | Dev base URL and account emails |
+| `config-staging.properties` | Staging base URL and account emails |
+| `config-qa.properties` | QA base URL and account emails |
 
 Files:
 
@@ -127,19 +128,50 @@ Rules:
 
 | Command | Description |
 |---|---|
-| `mvn clean test` | Run all tests against dev (default) |
-| `mvn clean test -Denv=staging` | Run all tests against staging |
-| `mvn clean test -Denv=qa` | Run all tests against QA |
-| `mvn test -Denv=dev -Dtest=UserRegistrationTests` | Run one test class |
-| `mvn allure:report` | Build the Allure report from `target/allure-results` |
-| `mvn spotless:check` | Check formatting |
-| `mvn spotless:apply` | Fix formatting |
-| `mvn javadoc:javadoc javadoc:test-javadoc` | Build API docs (also serves as the Javadoc lint step) |
+| `./mvnw clean test -Denv=demo` | Run all tests against the ToolShop demo API |
+| `./mvnw clean test -Denv=dev` | Run all tests against dev |
+| `./mvnw clean test -Denv=staging` | Run all tests against staging |
+| `./mvnw clean test -Denv=qa` | Run all tests against QA |
+| `./mvnw test -Denv=demo -Dtest=LoginTests` | Run the login tests only |
+| `./mvnw test -Denv=demo -Dgroups=login` | Run every test tagged `login` |
+| `./mvnw allure:serve` | Generate the Allure report and open it in a browser |
+| `./mvnw spotless:check` | Check formatting |
+| `./mvnw spotless:apply` | Fix formatting |
+| `./mvnw javadoc:javadoc javadoc:test-javadoc` | Build API docs (also serves as the Javadoc lint step) |
+
+On Windows PowerShell, use .\mvnw.cmd in place of ./mvnw.
 
 Generated documentation:
 
 - Main code: `target/site/apidocs/index.html`
 - Test code: `target/site/testapidocs/index.html`
+
+## Login tests
+
+`src/test/java/com/yourcompany/api/tests/LoginTests.java` runs against the public ToolShop practice API (`https://api.practicesoftwaretesting.com`). It is the worked example for the framework and the only test class that runs by default.
+
+| Test | What it checks |
+|---|---|
+| `validCredentialsReturnToken` | A valid customer login returns 200, a token that matches `login-response.schema.json`, and a bearer token type |
+| `wrongPasswordIsRejected` | A wrong password returns 401 |
+| `emptyCredentialsAreRejected` | Empty credentials return a 4xx client error |
+| `tokenManagerReusesCachedToken` | `TokenManager` logs in once and returns the cached token on the next call |
+
+The demo account and its password are public values published on the ToolShop site. Set the password as an environment variable, not in a file:
+
+```powershell
+$env:CUSTOMER_PASSWORD = "welcome01"
+$env:ADMIN_PASSWORD = "welcome01"
+.\mvnw.cmd -B clean test -Denv=demo
+```
+
+Expected result: `Tests run: 4, Failures: 0, Errors: 0, Skipped: 0`.
+
+To view the report in your browser after a run:
+
+```powershell
+.\mvnw.cmd -B allure:serve
+```
 
 ## Architecture layers
 
@@ -243,6 +275,10 @@ The CI pipeline runs the same command. Spotless runs in the `validate` phase, so
 ## Continuous integration
 
 The workflow in `.github/workflows/api-tests.yml`:
+
+The CI pipeline runs two groups of steps. The static checks (formatting, compilation, and Javadoc) run on every push and pull request. The API steps (reachability check, tests, and report) run only when the repository variable `RUN_API_TESTS` is set to `true`. The `demo` environment is the default in the manual run form, and it must have `CUSTOMER_PASSWORD` and `ADMIN_PASSWORD` set as secrets.
+
+The Allure report is published to GitHub Pages from `main` when the tests run. Enable it under **Settings → Pages** with **Source** set to **GitHub Actions**.
 
 1. Uses the GitHub environment named by the `workflow_dispatch` input, or `qa` by default. Variables and secrets are read from that environment.
 2. Checks that the API is reachable, and optionally resets test data.
