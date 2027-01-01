@@ -1,4 +1,4 @@
-package com.api.utilities.logging;
+package com.yourcompany.api.utilities.logging;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -15,7 +15,7 @@ public class TestLogging implements BeforeEachCallback, AfterEachCallback , Test
 
     @Override
     public void afterEach(ExtensionContext context) throws Exception {
-        logger.info("END: {}",context.getDisplayName());
+        logger.info("END: {}\n",context.getDisplayName());
         ThreadContext.clearMap();
     }
 
@@ -33,11 +33,11 @@ public class TestLogging implements BeforeEachCallback, AfterEachCallback , Test
 
     @Override
     public void testAborted(ExtensionContext context, @Nullable Throwable cause) {
-        logger.warn("ABORTED: {}",context.getDisplayName());
+        logger.warn("ABORTED: {}\n",context.getDisplayName());
     }
 
     @Override
     public void testFailed(ExtensionContext context, @Nullable Throwable cause) {
-        logger.error("FAILED: {}",context.getDisplayName());
+        logger.error("FAILED: {}\n",context.getDisplayName());
     }
 }

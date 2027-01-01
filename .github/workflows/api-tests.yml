@@ -1,0 +1,124 @@
+name: API Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Test environment
+        type: choice
+        options:
+          - dev
+          - staging
+          - qa
+        default: qa
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Selects the GitHub environment, which provides its own variables and secrets.
+    environment: ${{ inputs.env || 'qa' }}
+    env:
+      TEST_ENV: ${{ inputs.env || 'qa' }}
+      # Read by ConfigReader as overrides (API_BASE_URL -> api.base.url).
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+      CUSTOMER_EMAIL: ${{ vars.CUSTOMER_EMAIL }}
+      CUSTOMER_PASSWORD: ${{ secrets.CUSTOMER_PASSWORD }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+
+      - name: Check that the API is reachable
+        run: curl -s -f -o /dev/null "$API_BASE_URL"
+
+      - name: Reset test data
+        if: ${{ vars.RESET_TEST_DATA_URL != '' }}
+        env:
+          RESET_TEST_DATA_URL: ${{ vars.RESET_TEST_DATA_URL }}
+        run: curl -f -X POST --data "action=INIT" "$RESET_TEST_DATA_URL"
+
+      # No login step is needed: TokenManager logs in on first use with CUSTOMER_EMAIL and CUSTOMER_PASSWORD.
+
+      - name: Static checks (format and Javadoc)
+        run: mvn -B spotless:check javadoc:javadoc javadoc:test-javadoc
+
+      - name: Run tests
+        run: mvn -B -Denv="$TEST_ENV" clean test
+
+      - name: Generate Allure report
+        if: always()
+        run: mvn -B allure:report
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results
+          path: target/allure-results
+
+      - name: Upload Allure report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: target/site/allure-maven-plugin
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: target/logs
+
+      - name: Upload results workbook
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-results
+          path: target/results
+
+  deploy-report:
+    needs: api-tests
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Download Allure report
+        uses: actions/download-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: allure-report
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

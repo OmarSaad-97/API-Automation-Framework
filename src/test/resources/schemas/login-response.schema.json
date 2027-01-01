@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "login-response.schema.json",
+  "title": "LoginResponse",
+  "description": "Contract for POST /users/login. Extra fields are allowed so the API can add fields without breaking tests.",
+  "type": "object",
+  "required": ["access_token", "expires_in"],
+  "properties": {
+    "access_token": {
+      "type": "string",
+      "minLength": 1
+    },
+    "token_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expires_in": {
+      "description": "Lifetime in seconds. Accepts a number or a numeric string, as LoginResponse does.",
+      "anyOf": [
+        { "type": "integer", "minimum": 1 },
+        { "type": "string", "pattern": "^[0-9]+$" }
+      ]
+    }
+  },
+  "additionalProperties": true
+}

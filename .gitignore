@@ -1,15 +1,46 @@
+# =====================================================================
+# Build output
+# =====================================================================
 target/
-.idea/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-.kotlin
+*.class
 
-### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-*.iws
+# =====================================================================
+# Logs, reports, and generated test output
+# =====================================================================
+*.log
+target/logs/
+docs/screenshots/
+
+# =====================================================================
+# Secrets and local configuration
+# Never commit real credentials or machine-specific settings.
+# =====================================================================
+.env
+.env.*
+!.env.example
+*-local.properties
+
+# =====================================================================
+# IDE files
+# =====================================================================
+.idea/
 *.iml
 *.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# =====================================================================
+# Operating system files
+# =====================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =====================================================================
+# Maven wrapper: keep these files, they are needed by the ./mvnw script
+# =====================================================================
+!.mvn/wrapper/maven-wrapper.jar
