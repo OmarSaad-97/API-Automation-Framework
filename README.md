@@ -9,17 +9,42 @@ It is designed as a reusable template: the login flow is the worked example, and
 
 ```mermaid
 flowchart LR
-    A[(Excel master workbook<br/>API-Tests.xlsx)] --> B[ApiExcelTestCases]
-    B --> C[Parameterized test<br/>UserRegistrationTests]
-    C --> D[UserService]
-    D --> E[ApiClient]
-    E --> F[TokenManager]
-    F -->|POST /users/login| G((API under test))
-    E --> G
-    C --> H[ApiTestResultRecorder]
-    H --> I[ApiTestBase @AfterAll]
-    I --> J[ApiExcelResultWriter]
-    J --> K[(Results workbook<br/>target/test-results)]
+    subgraph CFG ["Configuration"]
+        P["config.properties<br/>config-demo.properties"] --> CR["ConfigReader"]
+        ENV["Environment variables<br/>CUSTOMER_PASSWORD, ADMIN_PASSWORD"] --> CR
+        CR --> ROLE["Role enum"]
+    end
+
+    subgraph LIVE ["Live path: LoginTests (runs now)"]
+        LT["LoginTests<br/>JUnit @Test"] --> US["UserService<br/>guest client"]
+        US --> AC["ApiClient"]
+        LT --> SA["SchemaAssertions"]
+        LT --> TM["TokenManager"]
+        ROLE --> TM
+        AC --> API(("ToolShop API<br/>POST /users/login"))
+        TM -->|"login once per role"| API
+    end
+
+    subgraph DD ["Data-driven path (template, not used by LoginTests)"]
+        WB[("API-Tests.xlsx<br/>Test Cases sheet")] --> ETC["ApiExcelTestCases<br/>Automation = Yes"]
+        ETC --> PT["Parameterized test<br/>(your future tests)"]
+        PT --> SVC["Service class<br/>extends ApiClient"]
+        SVC --> AC
+        PT --> REC["ApiTestResultRecorder"]
+    end
+
+    subgraph REP ["Reporting and logs"]
+        LT --> ATB["ApiTestBase<br/>@ExtendWith TestLogging<br/>@AfterAll"]
+        PT --> ATB
+        ATB --> LOG["TestLogging and LoggingFilter<br/>secrets masked"]
+        LOG --> LOGF[("target/logs")]
+        LT -.-> ALR[("target/allure-results")]
+        ALR --> ALLURE["allure:serve<br/>or GitHub Pages"]
+        REC -->|"after each class"| EW["ApiExcelResultWriter<br/>writes only if results exist"]
+        EW --> RES[("target/test-results")]
+    end
+
+    API -.->|"request and response"| LOG
 ```
 
 1. `ApiExcelTestCases` reads rows marked `Automation = Yes` from the master workbook and resolves placeholders such as `{password}` and `<today-18y>`.
