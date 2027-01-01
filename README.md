@@ -47,8 +47,6 @@ flowchart LR
     API -.->|"request and response"| LOG
 ```
 
-## Flow
-
 The framework has two paths. The **live path** is `LoginTests`, which runs against the ToolShop demo API. The **data-driven path** is the template for future tests, which read their cases from Excel.
 
 ### Live path: `LoginTests`
