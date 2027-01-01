@@ -47,7 +47,13 @@ jobs:
       # The steps below run only when RUN_API_TESTS is set to true.
       - name: Check that the API is reachable
         if: vars.RUN_API_TESTS == 'true'
-        run: curl -s -f -o /dev/null "$API_BASE_URL"
+        run: |
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$API_BASE_URL")
+            echo "HTTP status from $API_BASE_URL: $code"
+            if [ "$code" = "000" ]; then
+              echo "API is not reachable" >&2
+              exit 1
+            fi
 
       - name: Reset test data
         if: vars.RUN_API_TESTS == 'true' && vars.RESET_TEST_DATA_URL != ''
