@@ -9,7 +9,7 @@ It is designed as a reusable template: the login flow is the worked example, and
 
 ```mermaid
 flowchart LR
-    A[(Excel master workbook<br/>Data.xlsx)] --> B[ApiExcelTestCases]
+    A[(Excel master workbook<br/>API-Tests.xlsx)] --> B[ApiExcelTestCases]
     B --> C[Parameterized test<br/>UserRegistrationTests]
     C --> D[UserService]
     D --> E[ApiClient]
@@ -19,7 +19,7 @@ flowchart LR
     C --> H[ApiTestResultRecorder]
     H --> I[ApiTestBase @AfterAll]
     I --> J[ApiExcelResultWriter]
-    J --> K[(Results workbook<br/>target/results)]
+    J --> K[(Results workbook<br/>target/test-results)]
 ```
 
 1. `ApiExcelTestCases` reads rows marked `Automation = Yes` from the master workbook and resolves placeholders such as `{password}` and `<today-18y>`.
@@ -49,10 +49,13 @@ flowchart LR
 
 ```text
 API-Automation-Framework/
-├── .github/workflows/api-tests.yml   # CI pipeline
+├── .github/
+│   └── dependabot.yml
+│   └── workflows/                    # CI pipeline
+│       └── api-tests.yml 
 ├── src/
 │   └── test/
-│       ├── java/com/example/
+│       ├── java/yourcompany/api/
 │       │   ├── base/                 # ApiClient, TokenManager, ApiTestBase
 │       │   ├── models/
 │       │   │   ├── request/          # Request bodies (LoginRequest)
@@ -65,15 +68,17 @@ API-Automation-Framework/
 │       │       ├── filters/          # LoggingFilter
 │       │       ├── testdata/         # Excel reading, placeholders, results
 │       │       └── validation/       # JSON Schema helper
-│       └── resources/
+│       └── resources/                      
 │           ├── config.properties         # Settings shared by all environments
 │           ├── config-dev.properties     # dev overrides
 │           ├── config-staging.properties # staging overrides
 │           ├── schemas/                  # JSON Schema files
-│           ├── testdata/Data.xlsx        # Master test workbook
-│           ├── allure.properties
+│           ├── testdata/API-Tests.xlsx   # Master test workbook
 │           └── log4j2.xml
 ├── pom.xml
+├── CONTRIBUTING.md
+├── LICENSE
+├── .gitattributes
 └── README.md
 ```
 
@@ -153,7 +158,7 @@ Create `models/request/CreateProductRequest.java` and `models/response/ProductRe
 **Step 2: Create the service class.** Extend `ApiClient`, and add one method per endpoint.
 
 ```java
-package com.example.services;
+package com.yourcompany.api.services;
 
 import base.com.yourcompany.api.ApiClient;
 import enums.utilities.com.yourcompany.api.Role;
@@ -174,7 +179,7 @@ public class ProductService extends ApiClient {
 **Step 3: Create the test class.** Extend `ApiTestBase` so results are written automatically.
 
 ```java
-package com.example.tests;
+package com.yourcompany.api.tests;
 
 import base.com.yourcompany.api.ApiTestBase;
 import com.example.services.ProductService;
@@ -198,7 +203,7 @@ Run `mvn test -Denv=dev -Dtest=ProductServiceTests` to check the new test.
 
 ## Test data
 
-- The master workbook is `src/test/resources/testdata/Data.xlsx`.
+- The master workbook is `src/test/resources/testdata/API-Tests.xlsx`.
 - Only rows with `Automation = Yes` are loaded.
 - Columns are found by header name, so their order doesn't matter.
 - Parameter groups use the `PREFIX_TYPE` format, for example `REG_POSITIVE` or `LOG_NEGATIVE`.
@@ -212,7 +217,7 @@ Placeholders you can use in request bodies:
 | `<today>`, `<today-18y+1d>` | Today's date, with optional offsets in years, months, or days |
 | `<len:N>` | A string of N letters `a` |
 
-Results are written to `target/results/` and never to the master workbook.
+Results are written to `target/test-results/` and never to the master workbook.
 
 ## JSON Schema validation
 
@@ -239,13 +244,13 @@ The CI pipeline runs the same command. Spotless runs in the `validate` phase, so
 
 The workflow in `.github/workflows/api-tests.yml`:
 
-1. Uses the GitHub environment named by the `workflow_dispatch` input, or `staging` by default. Variables and secrets are read from that environment.
+1. Uses the GitHub environment named by the `workflow_dispatch` input, or `qa` by default. Variables and secrets are read from that environment.
 2. Checks that the API is reachable, and optionally resets test data.
 3. Runs the static checks, then the tests with `-Denv=<environment>`.
 4. Generates the Allure report and uploads results, report, logs, and the results workbook.
 5. On `main`, publishes the Allure report to GitHub Pages.
 
-Create these in **Settings → Environments** for `dev` and `staging`:
+Create these in **Settings → Environments** for `dev`,`qa` and `staging`:
 
 | Type | Name | Example |
 |---|---|---|
@@ -257,7 +262,7 @@ Create these in **Settings → Environments** for `dev` and `staging`:
 ## Reports and logging
 
 - **Allure results:** `target/allure-results/`
-- **Allure HTML report:** `target/site/allure-maven-plugin/` (after `mvn allure:report`)
+- **Allure HTML report:** `target/allure-reports/` (after `mvn allure:report`)
 - **Logs:** `target/logs/` (configured in `log4j2.xml`)
 
 ## Troubleshooting

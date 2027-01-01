@@ -1,0 +1,6 @@
+# Store text as LF in the repository
+* text=auto eol=lf
+
+# Windows batch scripts need CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
