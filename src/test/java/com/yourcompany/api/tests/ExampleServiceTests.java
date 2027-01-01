@@ -6,6 +6,7 @@ import com.yourcompany.api.utilities.testdata.ApiTestCaseRow;
 import com.yourcompany.api.utilities.testdata.ApiTestResultRecorder;
 import io.qameta.allure.Feature;
 import io.restassured.response.Response;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,48 +15,46 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.util.stream.Stream;
 
 /**
- * Data-driven tests for user registration.
+ * Template example of a data-driven test class.
  *
- * <p>Rows come from the Excel workbook, filtered by the parameter group {@code REG_POSITIVE}.
- * For each row the test:</p>
+ * <p>The class is {@link Disabled} because the template has no real endpoint yet. It still
+ * compiles as part of the build, so broken imports or signatures are caught. To enable it:</p>
  * <ol>
- *     <li>resolves the request body from the row;</li>
- *     <li>sends the request (not wired yet, see the note in {@link #exampleTestCases(ApiTestCaseRow)});</li>
- *     <li>verifies the status against the expected value in the row and records the result.</li>
+ *     <li>Add a service method that sends the request, and assign its result to {@code response}.</li>
+ *     <li>Remove {@code @Disabled} from this class.</li>
+ *     <li>Set the repository variable {@code RUN_API_TESTS} to {@code true}.</li>
  * </ol>
- *
- * <p>Any exception is recorded as an error on the row and then rethrown, so JUnit still reports the failure.</p>
  *
  * @see ApiTestBase
  * @see ApiExcelTestCases
  */
-@Feature("User registration")
+@Disabled("Template example: enable once a real endpoint is configured")
+@Feature("Example service")
+@Tag("template")
 class ExampleServiceTests extends ApiTestBase {
 
     /**
-     * Supplies one argument per positive registration row in the workbook.
+     * Supplies one argument per row in the {@code REG_POSITIVE} group.
      *
-     * @return rows in the {@code REG_POSITIVE} group
+     * @return rows with {@code Automation = Yes} in that group
      */
-    static Stream<ApiTestCaseRow> exampleTestCases() {
+    static Stream<ApiTestCaseRow> registrationPositiveCases() {
         return ApiExcelTestCases.forParameterGroup("REG_POSITIVE").stream();
     }
 
     /**
-     * Registers a user with valid data and checks the response status.
+     * Resolves the request body, sends the request, and records the status.
      *
-     * <p><b>Note:</b> the service call is not wired yet. {@code response} is {@code null}, so
-     * {@code verifyStatus} will fail until you add a registration method (for example
-     * {@code UserService.register(...)}) and assign its result here. The payload is already
-     * resolved, ready to be sent.</p>
+     * <p>{@code response} is {@code null} until a service call is added, so this test
+     * cannot pass yet. Any failure is recorded on the row and then rethrown.</p>
      *
-     * @param tc one workbook row with the request body and the expected status
+     * @param tc one workbook row
      */
     @ParameterizedTest(name = "{0}")
-    @MethodSource("exampleTestCases")
-    @DisplayName("")
-    @Tag("")
-    void exampleTestCases(ApiTestCaseRow tc) {
+    @MethodSource("registrationPositiveCases")
+    @DisplayName("Example registration with valid data")
+    @Tag("positive")
+    void registerWithValidData(ApiTestCaseRow tc) {
         try {
             String payload = ApiExcelTestCases.resolve(tc.requestBody());
             Response response = null;

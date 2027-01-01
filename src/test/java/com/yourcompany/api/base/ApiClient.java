@@ -334,4 +334,3 @@ public class ApiClient {
         return specWithToken(token).body(payload).query(endpoint);
     }
 }
-

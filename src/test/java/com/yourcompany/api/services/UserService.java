@@ -55,20 +55,3 @@ public class UserService extends ApiClient {
         return post(USER_PATH + "/login", body);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

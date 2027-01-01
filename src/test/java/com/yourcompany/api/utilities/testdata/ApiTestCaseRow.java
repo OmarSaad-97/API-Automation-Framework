@@ -25,4 +25,3 @@ public record ApiTestCaseRow(String tcId, String scenarioId, String operationId,
     @NonNull
     public String toString() { return tcId + " - " + title; } // clean JUnit display names
 }
-

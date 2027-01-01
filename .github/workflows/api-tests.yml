@@ -18,11 +18,10 @@ jobs:
   api-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Selects the GitHub environment, which provides its own variables and secrets.
     environment: ${{ inputs.env || 'qa' }}
     env:
       TEST_ENV: ${{ inputs.env || 'qa' }}
-      # Read by ConfigReader as overrides (API_BASE_URL -> api.base.url).
+      # Read by ConfigReader as overrides (API_BASE_URL -> api.base.url)
       API_BASE_URL: ${{ vars.API_BASE_URL }}
       CUSTOMER_EMAIL: ${{ vars.CUSTOMER_EMAIL }}
       CUSTOMER_PASSWORD: ${{ secrets.CUSTOMER_PASSWORD }}
@@ -39,58 +38,65 @@ jobs:
           distribution: temurin
           cache: maven
 
+      # Always runs: checks formatting, compiles tests, and builds Javadoc.
+      # No test is executed here.
+      - name: Static checks (format, compile, Javadoc)
+        run: ./mvnw -B spotless:check test-compile javadoc:javadoc javadoc:test-javadoc
+
+      # The steps below run only when RUN_API_TESTS is set to true.
       - name: Check that the API is reachable
+        if: vars.RUN_API_TESTS == 'true'
         run: curl -s -f -o /dev/null "$API_BASE_URL"
 
       - name: Reset test data
-        if: ${{ vars.RESET_TEST_DATA_URL != '' }}
+        if: vars.RUN_API_TESTS == 'true' && vars.RESET_TEST_DATA_URL != ''
         env:
           RESET_TEST_DATA_URL: ${{ vars.RESET_TEST_DATA_URL }}
         run: curl -f -X POST --data "action=INIT" "$RESET_TEST_DATA_URL"
 
-      # No login step is needed: TokenManager logs in on first use with CUSTOMER_EMAIL and CUSTOMER_PASSWORD.
-
-      - name: Static checks (format and Javadoc)
-        run: mvn -B spotless:check javadoc:javadoc javadoc:test-javadoc
-
       - name: Run tests
-        run: mvn -B -Denv="$TEST_ENV" clean test
+        if: vars.RUN_API_TESTS == 'true'
+        run: ./mvnw -B -Denv="$TEST_ENV" clean test
 
       - name: Generate Allure report
-        if: always()
-        run: mvn -B allure:report
+        if: always() && vars.RUN_API_TESTS == 'true'
+        run: ./mvnw -B allure:report
 
       - name: Upload Allure results
-        if: always()
+        if: always() && vars.RUN_API_TESTS == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: allure-results
           path: target/allure-results
+          if-no-files-found: ignore
 
       - name: Upload Allure report
-        if: always()
+        if: always() && vars.RUN_API_TESTS == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: allure-report
           path: target/site/allure-maven-plugin
+          if-no-files-found: ignore
 
       - name: Upload logs
-        if: always()
+        if: always() && vars.RUN_API_TESTS == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: logs
           path: target/logs
+          if-no-files-found: ignore
 
       - name: Upload results workbook
-        if: always()
+        if: always() && vars.RUN_API_TESTS == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: api-results
-          path: target/results
+          path: target/test-results
+          if-no-files-found: ignore
 
   deploy-report:
     needs: api-tests
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && always()
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.RUN_API_TESTS == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

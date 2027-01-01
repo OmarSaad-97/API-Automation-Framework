@@ -34,4 +34,3 @@ public abstract class ApiTestBase {
         ApiExcelResultWriter.write(ApiTestResultRecorder.drain());
     }
 }
-
